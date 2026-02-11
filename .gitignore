@@ -54,6 +54,7 @@ debug/*
 ckpts/*
 logs/*
 data/*
+assets/*
 
 # c++ library
 *.so 
