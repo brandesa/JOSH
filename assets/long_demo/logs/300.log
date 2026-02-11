@@ -1,0 +1,43 @@
+/home/brandesa/mt/JOSH/third_party/mast3r/dust3r/dust3r/cloud_opt/base_opt.py:275: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  @torch.cuda.amp.autocast(enabled=False)
+Warning, cannot find cuda-compiled version of RoPE2D, using a slow pytorch version instead
+Warning, cannot find cuda-compiled version of RoPE2D, using a slow pytorch version instead
+ - adding assets/long_demo/rgb/000300.jpg with resolution 720x1280 --> 288x512
+ - adding assets/long_demo/rgb/000305.jpg with resolution 720x1280 --> 288x512
+ - adding assets/long_demo/rgb/000310.jpg with resolution 720x1280 --> 288x512
+ - adding assets/long_demo/rgb/000315.jpg with resolution 720x1280 --> 288x512
+ - adding assets/long_demo/rgb/000320.jpg with resolution 720x1280 --> 288x512
+ - adding assets/long_demo/rgb/000325.jpg with resolution 720x1280 --> 288x512
+ - adding assets/long_demo/rgb/000330.jpg with resolution 720x1280 --> 288x512
+ - adding assets/long_demo/rgb/000335.jpg with resolution 720x1280 --> 288x512
+ - adding assets/long_demo/rgb/000340.jpg with resolution 720x1280 --> 288x512
+ - adding assets/long_demo/rgb/000345.jpg with resolution 720x1280 --> 288x512
+ - adding assets/long_demo/rgb/000350.jpg with resolution 720x1280 --> 288x512
+Running depth model using PI3...
+Loading images from a list of path
+Found 11 images/frames. Processing...
+All images will be resized to a uniform size: (378, 672)
+Traceback (most recent call last):
+  File "/home/brandesa/mt/JOSH/josh/inference.py", line 239, in <module>
+    result = inference(scene_model=scene_model, device=device, cfg=cfg)
+  File "/home/brandesa/mt/JOSH/josh/inference.py", line 179, in inference
+    results = depth_model(imgs_pi3[None])
+  File "/home/brandesa/miniconda3/envs/josh/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/home/brandesa/miniconda3/envs/josh/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/brandesa/mt/JOSH/./third_party/pi3/pi3/models/pi3x.py", line 256, in forward
+    outputs = self.forward_head(hidden, pos, B, N, H, W, patch_h, patch_w)
+  File "/home/brandesa/mt/JOSH/./third_party/pi3/pi3/models/pi3x.py", line 397, in forward_head
+    camera_poses = self.camera_head(ret_camera[:, self.patch_start_idx:].float(), patch_h, patch_w).reshape(B, N, 4, 4)
+  File "/home/brandesa/miniconda3/envs/josh/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/home/brandesa/miniconda3/envs/josh/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/brandesa/mt/JOSH/./third_party/pi3/pi3/models/layers/camera_head.py", line 62, in forward
+    pose = self.convert_pose_to_4x4(BN, out_r, out_t, feat.device)
+  File "/home/brandesa/mt/JOSH/./third_party/pi3/pi3/models/layers/camera_head.py", line 67, in convert_pose_to_4x4
+    out_r = self.svd_orthogonalize(out_r)  # [N,3,3]
+  File "/home/brandesa/mt/JOSH/./third_party/pi3/pi3/models/layers/camera_head.py", line 86, in svd_orthogonalize
+    u, s, v = torch.svd(m_transpose)
+RuntimeError: cusolver error: CUSOLVER_STATUS_INTERNAL_ERROR, when calling `cusolverDnCreate(handle)`. If you keep seeing this error, you may use `torch.backends.cuda.preferred_linalg_library()` to try linear algebra operators with other supported backends. See https://pytorch.org/docs/stable/backends.html#torch.backends.cuda.preferred_linalg_library

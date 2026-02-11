@@ -136,10 +136,10 @@ def load_images_and_masks(
     remaining_num = len(image_files) - start_frame
 
     # Hardcoded
-    if remaining_num < 1 + interval * (max_num - 1) * 2:
-        num_frames = remaining_num
+    if remaining_num <= 50:
+        num_frames = 50
     else:
-        num_frames = 1 + interval * (max_num - 1)
+        num_frames = 51
 
     new_filelist = []
 
@@ -176,7 +176,7 @@ def load_images_and_masks(
             i = num_frames + start_frame - 1
         else:
             i += interval
-
+    print(f"Number of frames: {num_frames}, Start frame: {start_frame}, Interval: {interval}")
     return imgs, masks, num_frames, img_idx, new_filelist
 
 

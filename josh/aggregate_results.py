@@ -117,7 +117,11 @@ def aggregate_results(input_folder, cfg: JOSHConfig) -> OptimizedResult:
         pred_smpl_dict['pred_rotmat'] = pred_rotmat
         pred_smpl_dict['pred_shape'] = pred_shape
         pred_smpl_dict['pred_trans'] = pred_trans.unsqueeze(1)
-        np.save(smpl_file.replace('tram', 'josh'), pred_smpl_dict)
+        
+        output_path = os.path.join(file_info['folder'], smpl_file.split('/')[-1])
+        print(f"Saving aggregated SMPL results to {output_path}, file info: {file_info['folder']}, {smpl_file.split('/')[-1]}")
+        os.makedirs(os.path.dirname(output_path), exist_ok=True)
+        np.save(output_path, pred_smpl_dict)
 
         tt = lambda x: torch.Tensor(x).float()
         smpl = SMPL(model_path="data/smpl")
@@ -139,6 +143,7 @@ def aggregate_results(input_folder, cfg: JOSHConfig) -> OptimizedResult:
         smpl_local_trans[:, :3, :3] = pred_rotmat[:, 0]
         smpl_local_trans[:, :3, 3] = pred_trans
 
+        print(f"Debug:", cfg.start_frame, pred_smpl_dict['frame'], pred_cam_torch.shape)
         smpl_global_trans = torch.einsum("bij, bjk->bik",
                                          torch.tensor(
                                              pred_cam_torch[pred_smpl_dict['frame'] - cfg.start_frame],
@@ -226,9 +231,9 @@ if __name__ == "__main__":
     save_result["eval_metrics"] = result.eval_metrics
     save_result["pred_cam"] = np.stack([x["pred_cam"] for x in result.frame_result], axis=0)
     save_result["depth_hw"] = np.stack([x["depth_hw"] for x in result.frame_result if "depth_hw" in x], axis=0)
-    save_result["rgb_hw3"] = np.stack([x["rgb_hw3"] for x in result.frame_result if "rgb_hw3" in x], axis=0)
-    save_result["conf_hw"] = np.stack([x["conf_hw"] for x in result.frame_result if "conf_hw" in x], axis=0)
-    save_result["intrinsics"] = result.intrinsics
+    # save_result["rgb_hw3"] = np.stack([x["rgb_hw3"] for x in result.frame_result if "rgb_hw" in x], axis=0)
+    # save_result["conf_hw"] = np.stack([x["conf_hw"] for x in result.frame_result if "conf_hw" in x], axis=0)
+    # save_result["intrinsics"] = result.intrinsics
     save_result["img_idx"] = all_idx
 
     result_file_name = os.path.join(cfg.input_folder, cfg.output_folder, "scene.pkl")

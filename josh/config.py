@@ -21,7 +21,7 @@ class JOSHConfig:
     scene_graph: str = "window-10"
     opt_interval: int = 5
     start_frame: int = 0
-    max_frames: int = 21
+    max_frames: int = 10
     num_frames: int = 0
     img_idx: list = field(default_factory=list)
     conf_thres: float = 0.1

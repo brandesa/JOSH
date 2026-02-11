@@ -15,7 +15,7 @@ def run(input_folder, start_frame, log_file):
     worker_id = cur_proc._identity[0] - 1  # 1-indexed processes
     gpu = GPUS[worker_id % len(GPUS)]
     cmd = (f"CUDA_VISIBLE_DEVICES={gpu} "
-           f"python josh/inference.py --input_folder {input_folder} --start_frame {start_frame} --num_frames 21")
+           f"python josh/inference.py --input_folder {input_folder} --start_frame {start_frame} --num_frames 10")
     print(f"LOGGING TO {log_file}")
     cmd = f"{cmd} > {log_file} 2>&1"
     print(cmd)
@@ -28,10 +28,12 @@ def main(input_folder):
     with futures.ProcessPoolExecutor(max_workers=len(GPUS)) as exe:
         num_frames = len(glob(f"{input_folder}/rgb/*.jpg"))
         start_frame = 0
-        while num_frames - start_frame > 100:
+        while num_frames - start_frame >= 50:
+            print(num_frames)
+            print(f"Submitting frames {start_frame} to {start_frame + 50} for processing, remaining frames: {num_frames - 50 + start_frame}")
             log_file = f"{log_dir}/{start_frame}.log"
             exe.submit(run, input_folder, start_frame, log_file)
-            start_frame += 100
+            start_frame += 50
 
 
 if __name__ == "__main__":
