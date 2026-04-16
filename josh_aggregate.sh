@@ -1,3 +1,6 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
 # --- Configuration ---
 # Check if a base folder name is provided as the first argument
 if [ -z "$1" ]; then
@@ -11,6 +14,15 @@ BASE_NAME=$1
 RUNS_DIR="data/runs"
 AGG_FOLDER="${RUNS_DIR}/${BASE_NAME}_agg"
 
+# -----------------------------
+# Terminal logging
+# -----------------------------
+log_dir="$AGG_FOLDER/logs"
+mkdir -p "$log_dir"
+log_file="$log_dir/josh_aggregate_$(date +%Y%m%d_%H%M%S).log"
+exec > >(tee -a "$log_file") 2>&1
+echo "[INFO] Logging to $log_file"
+
 # --- Main Logic ---
 
 # 1. Create the aggregation directory, cleaning it out if it already exists.
@@ -22,15 +34,15 @@ mkdir -p "$AGG_FOLDER/deco"
 mkdir -p "$AGG_FOLDER/josh"
 
 # 2. Find all source directories matching the base name pattern (e.g., data/runs/walking-s2-gym-*)
-echo "Searching for source folders in '$RUNS_DIR' matching '${BASE_NAME}-*'..."
-for source_folder in ${RUNS_DIR}/${BASE_NAME}-*; do
+echo "Searching for source folders in '$RUNS_DIR' matching '${BASE_NAME}_*'..."
+for source_folder in ${RUNS_DIR}/${BASE_NAME}_*; do
     # Check if the found path is actually a directory
     if [ -d "$source_folder" ]; then
         echo "Processing source folder: $source_folder"
 
         # 3. Extract the numeric offset from the source folder name.
-        # This uses parameter expansion to get the part after the last hyphen.
-        offset="${source_folder##*-}"
+        # This uses parameter expansion to get the part after the last underscore.
+        offset="${source_folder##*_}"
         if ! [[ "$offset" =~ ^[0-9]+$ ]]; then
             echo "Warning: Could not extract a valid numeric offset from '$source_folder'. Skipping."
             continue
@@ -135,4 +147,4 @@ echo "Aggregation complete. All 'josh_*' directories have been copied and rename
 input_folder="$AGG_FOLDER"
 conda activate josh
 
-python josh/aggregate_results.py  --input_folder "$input_folder" --visualize --range $2 $3
+python josh/aggregate_chunks.py  --input_folder "$input_folder" --visualize --range $2 $3

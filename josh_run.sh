@@ -1,6 +1,19 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
 data_folder=$1
 input_folder=$2
-conda activate josh
+
+# -----------------------------
+# Terminal logging
+# -----------------------------
+log_dir="$input_folder/logs"
+mkdir -p "$log_dir"
+log_file="$log_dir/josh_run_$(date +%Y%m%d_%H%M%S).log"
+exec > >(tee -a "$log_file") 2>&1
+echo "[INFO] Logging to $log_file"
+
+# conda activate josh
 
 echo "Extracting frames from: $data_folder -> $input_folder"
 python josh/load_img.py --input_folder $data_folder --output_folder $input_folder --range $3 $4
@@ -9,18 +22,18 @@ python -m preprocess.run_sam3 --input_folder $input_folder
 python -m preprocess.run_tram --input_folder $input_folder  
 python -m preprocess.run_deco --input_folder $input_folder  
 
------------------------------
-check number of extracted images
------------------------------
+#-----------------------------
+#check number of extracted images
+#-----------------------------
 num_imgs=$(find "$input_folder/rgb" -maxdepth 1 -type f -name "*.jpg" | wc -l)
 echo "Found $num_imgs images in $input_folder"
 
-if [ "$num_imgs" -ge 200 ]; then
-    echo "Found $num_imgs images (>= 200). Running chunk processing..."
+if [ "$num_imgs" -ge 61 ]; then
+    echo "Found $num_imgs images (>= 61). Running chunk processing..."
     python josh/inference_long_video.py --input_folder "$input_folder" --interval_length 60
-    python josh/aggregate_results.py  --input_folder "$input_folder" --visualize --range $3 $4
+    python josh/aggregate_chunks.py  --input_folder "$input_folder" --range $3 $4
 else
-    python josh/inference.py --input_folder "$input_folder" --visualize --range $3 $4
+    python josh/inference.py --input_folder "$input_folder" --range $3 $4
 fi
 
 # -----------------------------
