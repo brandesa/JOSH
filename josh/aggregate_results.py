@@ -87,8 +87,8 @@ def aggregate_results(input_folder, cfg: JOSHConfig) -> OptimizedResult:
     pred_pcd = open3d.geometry.PointCloud()
     pred_pcd.points = open3d.utility.Vector3dVector(points)
     pred_pcd.colors = open3d.utility.Vector3dVector(colors)
-    down_pred_pcd = pred_pcd.voxel_down_sample(voxel_size=0.01)  # downsampling
-    point_cloud = trimesh.PointCloud(np.asarray(down_pred_pcd.points), np.asarray(down_pred_pcd.colors))
+    # down_pred_pcd = pred_pcd.voxel_down_sample(voxel_size=0.01)  # downsampling
+    point_cloud = trimesh.PointCloud(np.asarray(pred_pcd.points), np.asarray(pred_pcd.colors))
 
     # aggregate smpl results
     pred_cam = pred_cams
@@ -227,6 +227,7 @@ if __name__ == "__main__":
 
     result, all_idx = aggregate_results(cfg.input_folder, cfg)
     os.makedirs(os.path.join(cfg.input_folder, cfg.output_folder), exist_ok=True)
+    
     save_result = {}
     save_result["eval_metrics"] = result.eval_metrics
     save_result["pred_cam"] = np.stack([x["pred_cam"] for x in result.frame_result], axis=0)

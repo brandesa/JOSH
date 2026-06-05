@@ -44,6 +44,7 @@ def aggregate_results(input_folder, cfg: JOSHConfig) -> OptimizedResult:
     all_confs = []
     all_colors = []
     all_idx = []
+    meshes = []
     for file_info in folder_info:
         ff = joblib.load(file_info['scene_file'])
         pred_cam = ff["pred_cam"]
@@ -69,7 +70,7 @@ def aggregate_results(input_folder, cfg: JOSHConfig) -> OptimizedResult:
         all_cams.append(cam_pose)
         all_idx.append(img_idx)
         all_intrinsics.append(ff["intrinsics"])
-
+        meshes.append(ff["mesh"])
     all_depths = np.concatenate(all_depths, axis=0)
     all_confs = np.concatenate(all_confs, axis=0)
     all_colors = np.concatenate(all_colors, axis=0)
@@ -77,6 +78,14 @@ def aggregate_results(input_folder, cfg: JOSHConfig) -> OptimizedResult:
     all_intrinsics = np.stack(all_intrinsics, axis=0).mean(axis=0)
     all_idx = np.concatenate(all_idx, axis=0).tolist()
     pred_cams = np.concatenate(pred_cams, axis=0)
+    mesh = trimesh.Trimesh()
+
+
+    #concatenate meshes
+    for i, mesh_frames in enumerate(meshes):
+        Tcw = all_cams[i*12]  #TODO: remove hardcoding (#imgs per chunk)
+        mesh_frames.apply_transform(Tcw)
+        mesh += mesh_frames
 
     points = pixel_to_world(torch.tensor(all_depths).float(), torch.tensor(all_intrinsics).float(), torch.tensor(all_cams).float())
     conf = all_confs.flatten()
@@ -92,8 +101,8 @@ def aggregate_results(input_folder, cfg: JOSHConfig) -> OptimizedResult:
     pred_pcd = open3d.geometry.PointCloud()
     pred_pcd.points = open3d.utility.Vector3dVector(points)
     pred_pcd.colors = open3d.utility.Vector3dVector(colors)
-    down_pred_pcd = pred_pcd.voxel_down_sample(voxel_size=0.01)  # downsampling
-    point_cloud = trimesh.PointCloud(np.asarray(down_pred_pcd.points), np.asarray(down_pred_pcd.colors))
+    # down_pred_pcd = pred_pcd.voxel_down_sample(voxel_size=0.01)  # downsampling
+    point_cloud = trimesh.PointCloud(np.asarray(pred_pcd.points), np.asarray(pred_pcd.colors))
 
     # aggregate smpl results
     pred_cam = pred_cams
@@ -215,7 +224,7 @@ def aggregate_results(input_folder, cfg: JOSHConfig) -> OptimizedResult:
                     pred_joints_all[i].append(pred_joints[:, :3])
 
     frame_results = []
-    print(f"JOints predicted for {sum([len(pred_joints_all[i]) for i in range(len(pred_cams))])} frames out of {len(pred_cams)} total frames.")
+    
     for i in range(len(pred_cams)):
         frame_result = OptimizedFrameResult(frame_idx=i, pred_cam=pred_cams[i])
         frame_result["pred_smpl"] = pred_smpl_mesh[i]
@@ -231,7 +240,7 @@ def aggregate_results(input_folder, cfg: JOSHConfig) -> OptimizedResult:
 
     optimised_result = OptimizedResult(
         point_cloud=point_cloud,
-        mesh=None,
+        mesh=mesh,
         intrinsics=all_intrinsics,  # intrinsics is fixed
         img_size=(all_colors[0].shape[1], all_colors[0].shape[0]),
         frame_result=frame_results,
@@ -255,17 +264,22 @@ if __name__ == "__main__":
 
     result, all_idx = aggregate_results(cfg.input_folder, cfg)
     os.makedirs(os.path.join(cfg.input_folder, cfg.output_folder), exist_ok=True)
+    #clean up old files and folder in output folder
+    for f in glob(os.path.join(cfg.input_folder, cfg.output_folder, "*")):
+        os.remove(f)
+
     save_result = {}
     save_result["eval_metrics"] = result.eval_metrics
     save_result["pred_cam"] = np.stack([x["pred_cam"] for x in result.frame_result], axis=0)
-    # save_result["depth_hw"] = np.stack([x["depth_hw"] for x in result.frame_result if "depth_hw" in x], axis=0)
-    save_result["rgb_hw3"] = np.stack([x["rgb_hw3"] for x in result.frame_result if "rgb_hw3" in x], axis=0)
+    save_result["depth_hw"] = np.stack([x["depth_hw"] for x in result.frame_result if "depth_hw" in x], axis=0)
+    # save_result["rgb_hw3"] = np.stack([x["rgb_hw3"] for x in result.frame_result if "rgb_hw3" in x], axis=0)
     # save_result["conf_hw"] = np.stack([x["conf_hw"] for x in result.frame_result if "conf_hw" in x], axis=0)
     save_result["intrinsics"] = result.intrinsics
     save_result["img_idx"] = all_idx
-    # save_result["pred_smpl"] = [x["pred_smpl"] for x in result.frame_result]
+    save_result["pred_smpl"] = [x["pred_smpl"] for x in result.frame_result]
     save_result["pred_joints"] = [x["pred_joints"] for x in result.frame_result]
     save_result["point_cloud"] = result.point_cloud
+    # save_result["mesh"] = result.mesh
     save_result["img_size"] = result.img_size
 
     result_file_name = os.path.join(cfg.input_folder, cfg.output_folder, f"scene_{args.range[0]}_{args.range[1]}.pkl")

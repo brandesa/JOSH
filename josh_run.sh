@@ -1,44 +1,67 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# input_folder=$1
+
+################
+# python josh/aggregate_chunks.py  --input_folder "$input_folder" --range $3 $4 --visualize
+# exit
+#############
+
+
 data_folder=$1
 input_folder=$2
-
 # -----------------------------
 # Terminal logging
 # -----------------------------
-log_dir="$input_folder/logs"
-mkdir -p "$log_dir"
-log_file="$log_dir/josh_run_$(date +%Y%m%d_%H%M%S).log"
-exec > >(tee -a "$log_file") 2>&1
-echo "[INFO] Logging to $log_file"
+# log_dir="$input_folder/logs"
+# mkdir -p "$log_dir"
+# log_file="$log_dir/josh_run_$(date +%Y%m%d_%H%M%S).log"
+# exec > >(tee -a "$log_file") 2>&1
+# echo "[INFO] Logging to $log_file"
 
-# conda activate josh
+# # conda activate josh
 
-echo "Extracting frames from: $data_folder -> $input_folder"
-python josh/load_img.py --input_folder $data_folder --output_folder $input_folder --range $3 $4
-# write zero-padded 6-digit filenames starting at 000000.jpg
-python -m preprocess.run_sam3 --input_folder $input_folder  
-python -m preprocess.run_tram --input_folder $input_folder  
-python -m preprocess.run_deco --input_folder $input_folder  
+# echo "Extracting frames from: $data_folder -> $input_folder"
+# python josh/load_img.py --input_folder $data_folder --output_folder $input_folder --range $3 $4
 
-#-----------------------------
-#check number of extracted images
-#-----------------------------
+
+#######################
+
+# mp4=$(find "$input_folder" -maxdepth 1 -type f \( -iname "*.mp4"  \) | head -n 1 || true)
+# rgb_dir="${input_folder%/}/rgb"
+# rm -rf "$rgb_dir"
+# mkdir -p "$rgb_dir"
+# # conda activate josh
+# echo "Extracting frames from: $mp4 -> $rgb_dir"
+# # write zero-padded 6-digit filenames starting at 000000.jpg
+# ffmpeg -y -i "$mp4" -vframes 61 -start_number 0 "$rgb_dir/%06d.jpg"
+
+#######################
+
+
+# # write zero-padded 6-digit filenames starting at 000000.jpg
+# python -m preprocess.run_sam3 --input_folder $input_folder  
+# python -m preprocess.run_tram --input_folder $input_folder  
+# python -m preprocess.run_deco --input_folder $input_folder  
+
+# #-----------------------------
+# #check number of extracted images
+# #-----------------------------
 num_imgs=$(find "$input_folder/rgb" -maxdepth 1 -type f -name "*.jpg" | wc -l)
 echo "Found $num_imgs images in $input_folder"
 
-if [ "$num_imgs" -ge 61 ]; then
-    echo "Found $num_imgs images (>= 61). Running chunk processing..."
-    python josh/inference_long_video.py --input_folder "$input_folder" --interval_length 60
+if [ "$num_imgs" -ge 62 ]; then
+    echo "Found $num_imgs images (>= 62). Running chunk processing..."
+    # python josh/inference_long_video.py --input_folder "$input_folder" --interval_length 60
     python josh/aggregate_chunks.py  --input_folder "$input_folder" --range $3 $4
 else
-    python josh/inference.py --input_folder "$input_folder" --range $3 $4
+    python josh/inference.py --input_folder "$input_folder" --range $3 $4 --visualize
 fi
 
-# -----------------------------
-# Copy all .pkl results to a central folder
-# -----------------------------
+# # -----------------------------
+# # Copy all .pkl results to a central folder
+# # -----------------------------
 # LOGS_FOLDER="$input_folder/josh"
 # offset=${3:-0} # Use the third argument as an offset, default to 0 if not provided
 

@@ -11,7 +11,7 @@ if [ -z "$1" ]; then
 fi
 
 BASE_NAME=$1
-RUNS_DIR="data/runs"
+RUNS_DIR="../../../../media/brandesa/Expansion/runs2/runs2"
 AGG_FOLDER="${RUNS_DIR}/${BASE_NAME}_agg"
 
 # -----------------------------
@@ -145,6 +145,7 @@ echo "Aggregation complete. All 'josh_*' directories have been copied and rename
 
 
 input_folder="$AGG_FOLDER"
-conda activate josh
+# conda init
+# conda activate josh
 
 python josh/aggregate_chunks.py  --input_folder "$input_folder" --visualize --range $2 $3

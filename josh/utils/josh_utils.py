@@ -622,9 +622,13 @@ def sparse_scene_optimizer(
                 adjust_learning_rate_by_lr(optimizer, lr)
                 pix_loss = ploss(1 - alpha)
                 optimizer.zero_grad()
-
                 pred_smpls = []
                 for smpl_transform in smpl_transforms:
+                    print('smpl_transform[0]', smpl_transform[0].shape)
+                    print('smpl_transform[2]', smpl_transform[2].shape)
+                    print('smpl_transform[1]', smpl_transform[1].shape)
+                    print('smpl_transform[3]', smpl_transform[3].shape)
+                    
                     pred_smpl = smpl(body_pose=smpl_transform[2],
                                      global_orient=quaternion_to_matrix(smpl_transform[0]),
                                      betas=smpl_transform[3].unsqueeze(0).repeat(len(smpl_transform[2]), 1),
