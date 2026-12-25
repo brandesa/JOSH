@@ -50,19 +50,19 @@ XHALL2 = [
 ]
 
 XHALL3 = [
-    # "exo-standing_s1_xhall_01",
+    "exo-standing_s1_xhall_01",
     # "exo-standing_s4_xhall_01",
     # "exo-standing_s5_xhall_01",
-    # "exo-standing_s6_xhall_01",
+    "exo-standing_s6_xhall_01",
     # "exo-walking_s1_xhall_01",
-    # "exo-walking_s4_xhall_01",
-    "exo-walking_s5_xhall_01",
-    # "exo-high-object_s4_xhall_01",
-    # "exo-high-object_s5_xhall_01",
+    "exo-walking_s4_xhall_01",
+    # "exo-walking_s5_xhall_01",
+    "exo-high-object_s4_xhall_01",
+    "exo-high-object_s5_xhall_01",
     # "exo-high-object_s6_xhall_01",
-    "exo-cliff-stones_s4_xhall_01",
+    # "exo-cliff-stones_s4_xhall_01",
     "exo-cliff-stones_s5_xhall_01",
-    "exo-parkour_s4_xhall_01",
+    # "exo-parkour_s4_xhall_01",
     # "exo-parkour_s5_xhall_01",
 ]
 
@@ -79,10 +79,10 @@ GYM = [
 ]
 
 GYM2 = [
-    "parkour_s1_gym_04",
-    "parkour_s1_gym_05",
-    "parkour_s1_gym_06",
-    # "parkour_s1_gym_07",
+    # "parkour_s1_gym_04",
+    # "parkour_s1_gym_05",
+    # "parkour_s1_gym_06",
+    "parkour_s1_gym_07",
     # "parkour_s1_gym_08"
 ]
 
@@ -91,29 +91,31 @@ BZB = [
     # "crawling_s1_bzb_02", # 600-1200
     # "crawling_s1_bzb_03",       
     # "cliff_s4_bzb_01",
-    "cliff_s4_bzb_02",
-    "cliff-jump_s4_bzb_01",
-    "cliff-jump_s4_bzb_02",
-    "window_s4_bzb_01",
-    "rescue_s4_bzb_01",
+    # "cliff_s4_bzb_02",
+    # "cliff-jump_s4_bzb_01",
+    # "cliff-jump_s4_bzb_02",
+    # "cliff-jump_s7_bzb_01",
+    # "cliff-jump_s8_bzb_01",
+    # "window_s4_bzb_01",
+    # "rescue_s4_bzb_01",
     "rocky-path_s7_bzb_01",
     "rocky-path_s7_bzb_02",
-    "window-rocky_s7_bzb_01",
-    "window-rocky_s7_bzb_02",
-    "walking_s7_bzb_01",
-    "walking_rocky_s7_bzb_01",
-    "walking_rocky_s7_bzb_02",
-    "cliff-jump_s7_bzb_01",
+    # "window-rocky_s7_bzb_01",
+    # "window-rocky_s7_bzb_02",
+    # "walking_s7_bzb_01",
+    # "walking_rocky_s7_bzb_01",
+    # "walking_rocky_s7_bzb_02",
+    # "cliff-jump_s7_bzb_01",
     # "cliff_s8_bzb_01",
-    "cliff-jump_s8_bzb_01",
-    "window_s8_bzb_01",
-    "rescue_s8_bzb_01",
-    "rocky-path_s8_bzb_01",
+    # "cliff-jump_s8_bzb_01",
+    # "window_s8_bzb_01",
+    # "rescue_s8_bzb_01",
+    # "rocky-path_s8_bzb_01",
 ]
 
 EVAL = XHALL2 + XHALL3
 ALL = EVAL + LEE + XHALL1 + GYM + GYM2 + BZB
-JOSH = XHALL3 + GYM2 + BZB #["walking_s2_gym_01"]
+JOSH = XHALL3 #GYM2 + BZB #["walking_s2_gym_01"]
 ONE = ["exo-high-object_s4_xhall_01"]
 
 import subprocess
@@ -153,7 +155,7 @@ if __name__ == "__main__":
     if args.sequence != '':
         sequences = [args.sequence]
     else:
-        sequences = XHALL3
+        sequences = JOSH
         
         
     for seq in sequences:
